@@ -51,7 +51,7 @@ export type CardStackProps = {
   /** A press on "N new": shows the next new card besides the shown one (INF-4541). */
   onNew?: () => void;
   /**
-   * How the shown card came up, for the page number's slide: 1 or -1 an
+   * How the destination was selected, for the page number's slide: 1 or -1 an
    * arrow's way, so going round from the last card to the first still slides
    * forward; 0 a jump, which changes the number at once. Unset reads the way
    * from the numbers.
@@ -275,8 +275,8 @@ export function CardPeeks({ count, style }: { count: number; style?: React.CSSPr
 const PAGER_NUMBER_TRAVEL = 12;
 
 /**
- * The shown card's place in the pager. Paging slides the old number out and
- * the new one in from the arrow's side, over `--dur-page` like the card, so
+ * The selected position slides at the arrow press, even if the previous
+ * drawing has to stay while the destination gets ready. It uses `--dur-page`, so
  * 20 → 1 by the next arrow slides as a step forward; a jump ("N new") and a
  * change of count (a close, an arrival) change it at once.
  */

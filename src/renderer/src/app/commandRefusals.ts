@@ -27,6 +27,7 @@ import {
   waitsForUpdate,
 } from "../devices/viewWords";
 import { secretsMoveRefusal } from "../settings/secretsMove";
+import { cardStage } from "./cardStage";
 import { mainMessageRefusal } from "./composer";
 import {
   cardFindable,
@@ -349,7 +350,12 @@ const REFUSALS: Readonly<
     if (refused) return refused;
     const shown = stackOf(s);
     const index = Math.min(Math.max(0, s.cardIndex), shown.length - 1);
-    return newCardIndex(shown, index, s.unreadCardIds) < 0 ? m.refuseNoOtherCardIsNew() : null;
+    const stage = cardStage();
+    const hasOtherUnread =
+      stage && stage.shownId === shown[index]?.id
+        ? stage.hasOtherUnread
+        : newCardIndex(shown, index, s.unreadCardIds) >= 0;
+    return hasOtherUnread ? null : m.refuseNoOtherCardIsNew();
   },
   "cards.minimize": cardRefusal,
   // Every entry aside, or on an empty stage every card put aside back

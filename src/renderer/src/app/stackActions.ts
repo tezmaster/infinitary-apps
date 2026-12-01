@@ -210,7 +210,7 @@ export type StackSlice = {
   prevCard: () => void;
   nextCard: () => void;
   /** "N new": shows the first new card in the pager's order besides the shown one (INF-4541). */
-  showNewCard: () => void;
+  showNewCard: (visibleId?: string) => void;
   /** The cards "N new" showed and that are still new, which later presses pass over (`newCardIndex`). Window memory only. */
   newShownIds: string[];
 };
@@ -716,10 +716,11 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     },
     prevCard: () => set((s) => pageTo(s, -1)),
     nextCard: () => set((s) => pageTo(s, 1)),
-    showNewCard: () =>
+    showNewCard: (visibleId) =>
       set((s) => {
         const shown = stackOf(s);
-        const at = Math.min(Math.max(0, s.cardIndex), shown.length - 1);
+        const visible = shown.findIndex((entry) => entry.id === visibleId);
+        const at = visible >= 0 ? visible : Math.min(Math.max(0, s.cardIndex), shown.length - 1);
         const cardIndex = newCardIndex(shown, at, s.unreadCardIds, s.newShownIds);
         const entry = shown[cardIndex];
         if (!entry) return {};

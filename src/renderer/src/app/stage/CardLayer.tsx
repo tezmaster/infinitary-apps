@@ -993,11 +993,18 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   };
   // "N new" is a jump: the stage crossfades and the number changes at once.
   const showNew = () => {
-    const to = newCardIndex(shown, index, unreadCardIds, useShellStore.getState().newShownIds);
+    const to = newCardIndex(
+      shown,
+      unreadIndex,
+      unreadCardIds,
+      useShellStore.getState().newShownIds,
+    );
     const entry = shown[to];
     if (!entry) return;
     turned.current = { to: entry.id, dir: 0 };
-    showNewCard();
+    // A pending arrow already recorded a slide for this drawing. New replaces it with a jump.
+    if (pendingPage && stage.outgoing) moves.current.set(stage.outgoing.key, { kind: "swap" });
+    showNewCard(unreadEntry?.id);
   };
   // The thread collapses into the card's foot or opens beside it again. A
   // reply field that has focus keeps it; otherwise focus goes to what
@@ -1045,6 +1052,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             ? { scroll: (dir: 1 | -1) => scrollBody(cardId, dir) }
             : {}),
           showNew,
+          hasOtherUnread: unread.before + unread.after > 0,
           close: putAside,
           maximized,
           toggleSize: () => toggleSize(true),
