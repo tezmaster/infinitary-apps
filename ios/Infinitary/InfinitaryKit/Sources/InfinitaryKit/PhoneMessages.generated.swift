@@ -5338,6 +5338,7 @@ public enum PhoneMessages {
     public static func `viewHomeUpdateStarting`(`name`: String) -> String { PhoneWords.format("viewHomeUpdateStarting", [`name`]) }
     public static func `viewHomeUpdateTryAgain`() -> String { PhoneWords.format("viewHomeUpdateTryAgain", []) }
     public static func `viewHomeUpdateWaitingFor`(`tasks`: String) -> String { PhoneWords.format("viewHomeUpdateWaitingFor", [`tasks`]) }
+    public static func `viewPillNewer`(`name`: String) -> String { PhoneWords.format("viewPillNewer", [`name`]) }
     public static func `viewPillNewerHears`(`name`: String) -> String { PhoneWords.format("viewPillNewerHears", [`name`]) }
     public static func `viewPillOlderHears`(`name`: String) -> String { PhoneWords.format("viewPillOlderHears", [`name`]) }
     public static func `viewReturnPasteLabel`(`name`: String) -> String { PhoneWords.format("viewReturnPasteLabel", [`name`]) }
@@ -10720,6 +10721,7 @@ extension PhoneWords {
         "viewHomeUpdateStarting": ["name"],
         "viewHomeUpdateTryAgain": [],
         "viewHomeUpdateWaitingFor": ["tasks"],
+        "viewPillNewer": ["name"],
         "viewPillNewerHears": ["name"],
         "viewPillOlderHears": ["name"],
         "viewReturnPasteLabel": ["name"],
