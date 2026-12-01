@@ -850,6 +850,8 @@ public enum PhoneMessages {
     public static func `commandCardsFindNext`() -> String { PhoneWords.format("commandCardsFindNext", []) }
     public static func `commandCardsFindPrevious`() -> String { PhoneWords.format("commandCardsFindPrevious", []) }
     public static func `commandCardsFindWords`() -> String { PhoneWords.format("commandCardsFindWords", []) }
+    public static func `commandCardsGoTo`() -> String { PhoneWords.format("commandCardsGoTo", []) }
+    public static func `commandCardsGoToWords`() -> String { PhoneWords.format("commandCardsGoToWords", []) }
     public static func `commandCardsMaximize`() -> String { PhoneWords.format("commandCardsMaximize", []) }
     public static func `commandCardsMaximizeWords`() -> String { PhoneWords.format("commandCardsMaximizeWords", []) }
     public static func `commandCardsMinimize`() -> String { PhoneWords.format("commandCardsMinimize", []) }
@@ -3108,6 +3110,7 @@ public enum PhoneMessages {
     public static func `refuseNoCardIsShown`() -> String { PhoneWords.format("refuseNoCardIsShown", []) }
     public static func `refuseNoCardIsShownOrPutAside`() -> String { PhoneWords.format("refuseNoCardIsShownOrPutAside", []) }
     public static func `refuseNoCardThreadIsReadAboveIts`() -> String { PhoneWords.format("refuseNoCardThreadIsReadAboveIts", []) }
+    public static func `refuseNoCardsAreOpen`() -> String { PhoneWords.format("refuseNoCardsAreOpen", []) }
     public static func `refuseNoMessageToRevert`() -> String { PhoneWords.format("refuseNoMessageToRevert", []) }
     public static func `refuseNoOtherCardIsNew`() -> String { PhoneWords.format("refuseNoOtherCardIsNew", []) }
     public static func `refuseNoPageToPointAt`() -> String { PhoneWords.format("refuseNoPageToPointAt", []) }
@@ -4968,6 +4971,11 @@ public enum PhoneMessages {
     public static func `shellCardMateAnswering`() -> String { PhoneWords.format("shellCardMateAnswering", []) }
     public static func `shellCardNotesFirst`() -> String { PhoneWords.format("shellCardNotesFirst", []) }
     public static func `shellCardResize`() -> String { PhoneWords.format("shellCardResize", []) }
+    public static func `shellCardSearchGroup`() -> String { PhoneWords.format("shellCardSearchGroup", []) }
+    public static func `shellCardSearchHeld`() -> String { PhoneWords.format("shellCardSearchHeld", []) }
+    public static func `shellCardSearchLabel`() -> String { PhoneWords.format("shellCardSearchLabel", []) }
+    public static func `shellCardSearchNew`() -> String { PhoneWords.format("shellCardSearchNew", []) }
+    public static func `shellCardSearchShown`() -> String { PhoneWords.format("shellCardSearchShown", []) }
     public static func `shellCardShowPanels`() -> String { PhoneWords.format("shellCardShowPanels", []) }
     public static func `shellCardTaskRecord`() -> String { PhoneWords.format("shellCardTaskRecord", []) }
     public static func `shellCommandSearchHint`() -> String { PhoneWords.format("shellCommandSearchHint", []) }
@@ -6220,6 +6228,8 @@ extension PhoneWords {
         "commandCardsFindNext": [],
         "commandCardsFindPrevious": [],
         "commandCardsFindWords": [],
+        "commandCardsGoTo": [],
+        "commandCardsGoToWords": [],
         "commandCardsMaximize": [],
         "commandCardsMaximizeWords": [],
         "commandCardsMinimize": [],
@@ -8478,6 +8488,7 @@ extension PhoneWords {
         "refuseNoCardIsShown": [],
         "refuseNoCardIsShownOrPutAside": [],
         "refuseNoCardThreadIsReadAboveIts": [],
+        "refuseNoCardsAreOpen": [],
         "refuseNoMessageToRevert": [],
         "refuseNoOtherCardIsNew": [],
         "refuseNoPageToPointAt": [],
@@ -10338,6 +10349,11 @@ extension PhoneWords {
         "shellCardMateAnswering": [],
         "shellCardNotesFirst": [],
         "shellCardResize": [],
+        "shellCardSearchGroup": [],
+        "shellCardSearchHeld": [],
+        "shellCardSearchLabel": [],
+        "shellCardSearchNew": [],
+        "shellCardSearchShown": [],
         "shellCardShowPanels": [],
         "shellCardTaskRecord": [],
         "shellCommandSearchHint": [],

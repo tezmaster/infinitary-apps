@@ -27,6 +27,7 @@ import {
   waitsForUpdate,
 } from "../devices/viewWords";
 import { secretsMoveRefusal } from "../settings/secretsMove";
+import { searchableCard } from "./cardSearchRows";
 import { mainMessageRefusal } from "./composer";
 import {
   cardFindable,
@@ -317,6 +318,7 @@ const REFUSALS: Readonly<
         : null,
   "project-focus.clear": (_s, facts) =>
     facts.projectFocus?.focus ? null : m.refuseEveryProjectIsShown(),
+  "cards.go-to": (s) => (s.cards.some(searchableCard) ? null : m.refuseNoCardsAreOpen()),
   "cards.previous": pageRefusal,
   "cards.next": pageRefusal,
   "cards.next-new": (s) => {
