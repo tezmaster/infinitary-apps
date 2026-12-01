@@ -79,7 +79,6 @@ describe("the command catalog", () => {
       "computers.previous",
       "computers.next",
       "project-focus.clear",
-      "cards.go-to",
       "cards.done",
       "cards.decline",
       "cards.maximize",
@@ -124,6 +123,7 @@ describe("the command catalog", () => {
       "usage.unit",
       "allowance.recheck",
       "devices.try-again",
+      "cards.go-to",
     ]);
   });
 
