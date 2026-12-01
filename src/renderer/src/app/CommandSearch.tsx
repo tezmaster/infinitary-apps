@@ -1,11 +1,20 @@
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { crewOrbit } from "../character/crew/crewSignal";
 import { Input, KeyCap } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { usePopoverPresence } from "../design/motion";
+import { cardStageUnreadSnapshot, subscribeCardStage } from "./cardStage";
 import { commandRows, stepSelection } from "./commandRows";
 import { closeCommandSearch, runWindowCommand, windowCommandRefusal } from "./shellCommands";
 import { useShellStore } from "./store";
@@ -58,9 +67,9 @@ function SearchPanel({
 }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
-  // The window as it would stand once search closes: every row is read
-  // again whenever the shell changes, so a reason never goes stale.
+  // Reveal can change New's availability without a change to shell selection.
   const shell = useShellStore();
+  useSyncExternalStore(subscribeCardStage, cardStageUnreadSnapshot);
   const { bindings, panels } = useInstalledKeymap();
   const rows = commandRows(
     query,
