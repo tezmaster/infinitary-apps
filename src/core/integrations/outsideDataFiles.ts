@@ -8,8 +8,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
-import { setImmediate as nextTurn } from "node:timers/promises";
 import { basename, dirname, extname, join } from "node:path";
+import { setImmediate as nextTurn } from "node:timers/promises";
 import { encodeClaudeProjectDir, locateClaudeTranscript } from "../claude/claudeTranscript";
 import {
   CALL_HINTS,
@@ -17,8 +17,8 @@ import {
   type LegacyCalls,
   type Scrubbed,
   type ScrubRule,
-  scrubJsonLines,
   scrubJsonLineSteps,
+  scrubJsonLines,
   scrubText,
   scrubValue,
 } from "../storage/outsideDataScrub";
