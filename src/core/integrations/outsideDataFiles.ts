@@ -8,13 +8,17 @@ import {
   writeFileSync,
 } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
+import { setImmediate as nextTurn } from "node:timers/promises";
 import { basename, dirname, extname, join } from "node:path";
 import { encodeClaudeProjectDir, locateClaudeTranscript } from "../claude/claudeTranscript";
 import {
+  CALL_HINTS,
+  FENCE_HINT,
   type LegacyCalls,
   type Scrubbed,
   type ScrubRule,
   scrubJsonLines,
+  scrubJsonLineSteps,
   scrubText,
   scrubValue,
 } from "../storage/outsideDataScrub";
@@ -33,10 +37,6 @@ const TEXT_FILES = new Set([".jsonl", ".json", ".txt", ".md", ".log"]);
 /** The Claude client's session id, as the app's copies are named (`SessionRecordStore`). */
 const SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9-]*$/;
 
-/** What every fenced span or fetched answer starts with, read as bytes before any file is decoded. */
-const FENCE_HINT = Buffer.from("[[");
-const LEGACY_HINTS = [Buffer.from("use_integration"), Buffer.from("infinitary-integrations-axi")];
-
 /**
  * One kind's words due in a pass, as plain data a computer that runs work
  * can be sent: everything its label fenced and read by `until` goes, and
@@ -53,6 +53,7 @@ export function dueRule(kinds: readonly DueKind[]): ScrubRule {
       return until !== undefined && at <= until;
     },
     note: (label) => byLabel.get(label)?.note ?? label,
+    labels: [...byLabel.keys()],
   };
 }
 
@@ -168,13 +169,14 @@ export function sessionIdsIn(dir: string): string[] {
 
 function scrubFile(
   file: string,
-  content: string,
+  bytes: Buffer,
   rule: ScrubRule,
   legacy: readonly LegacyCalls[],
   at: number,
-): Scrubbed<string> {
+): Scrubbed<Buffer | string> {
   const kind = extname(file);
-  if (kind === ".jsonl") return scrubJsonLines(content, rule, { at, legacy });
+  if (kind === ".jsonl") return scrubJsonLines(bytes, rule, { at, legacy });
+  const content = bytes.toString("utf8");
   if (kind === ".json") {
     try {
       const done = scrubValue(JSON.parse(content), rule, at);
@@ -188,31 +190,74 @@ function scrubFile(
   return scrubText(content, rule, at);
 }
 
-/** Whether a file holds anything due, reading it without changing it. */
+/**
+ * A saved JSONL record with its due words replaced, a step at a time with
+ * the main thread's other work let in between steps: a pass reads every
+ * conversation, and the first mate's run to tens of megabytes.
+ */
+async function scrubLetting(
+  bytes: Buffer,
+  rule: ScrubRule,
+  legacy: readonly LegacyCalls[],
+  at: number,
+): Promise<Scrubbed<Buffer>> {
+  const steps = scrubJsonLineSteps(bytes, rule, { at, legacy });
+  for (;;) {
+    const next = steps.next();
+    if (next.done) return next.value;
+    await nextTurn();
+  }
+}
+
+/**
+ * A file a pass found something due in: what it would be written as, and
+ * its size and change time when read, which `rewriteDue` finds it still at.
+ */
+export type DueFile = {
+  file: string;
+  written: Buffer | string;
+  replaced: number;
+  size: number;
+  mtimeMs: number;
+};
+
+/** What is due in a file, read without changing it; undefined when nothing is. */
 export async function dueIn(
   file: string,
   rule: ScrubRule,
   legacy: readonly LegacyCalls[],
   since: number | undefined,
-): Promise<boolean> {
+): Promise<DueFile | undefined> {
   let facts: Awaited<ReturnType<typeof stat>>;
   try {
     facts = await stat(file);
   } catch {
-    return false;
+    return undefined;
   }
-  if (since !== undefined && facts.mtimeMs < since) return false;
+  if (since !== undefined && facts.mtimeMs < since) return undefined;
   let bytes: Buffer;
   try {
     bytes = await readFile(file);
   } catch {
-    return false;
+    return undefined;
   }
-  const hinted =
-    bytes.includes(FENCE_HINT) ||
-    (legacy.length > 0 && LEGACY_HINTS.some((hint) => bytes.includes(hint)));
-  if (!hinted) return false;
-  return scrubFile(file, bytes.toString("utf8"), rule, legacy, facts.mtimeMs).replaced > 0;
+  let done: Scrubbed<Buffer | string>;
+  if (extname(file) === ".jsonl") done = await scrubLetting(bytes, rule, legacy, facts.mtimeMs);
+  else {
+    const hinted =
+      bytes.includes(FENCE_HINT) ||
+      (legacy.length > 0 && CALL_HINTS.some((hint) => bytes.includes(hint)));
+    if (!hinted) return undefined;
+    done = scrubFile(file, bytes, rule, legacy, facts.mtimeMs);
+  }
+  if (done.replaced === 0) return undefined;
+  return {
+    file,
+    written: done.value,
+    replaced: done.replaced,
+    size: facts.size,
+    mtimeMs: facts.mtimeMs,
+  };
 }
 
 /**
@@ -221,17 +266,40 @@ export async function dueIn(
  */
 export function rewrite(file: string, rule: ScrubRule, legacy: readonly LegacyCalls[]): number {
   let facts: ReturnType<typeof statSync>;
-  let content: string;
+  let bytes: Buffer;
   try {
     facts = statSync(file);
-    content = readFileSync(file, "utf8");
+    bytes = readFileSync(file);
   } catch {
     return 0;
   }
-  const done = scrubFile(file, content, rule, legacy, facts.mtimeMs);
+  const done = scrubFile(file, bytes, rule, legacy, facts.mtimeMs);
   if (done.replaced === 0) return 0;
-  const temp = `${file}.${process.pid}.outside`;
-  writeFileSync(temp, done.value, { mode: facts.mode & 0o777 });
-  renameSync(temp, file);
+  replaceWith(file, done.value, facts.mode);
   return done.replaced;
+}
+
+/**
+ * Write a file `dueIn` found something due in, as that read made it while
+ * the file is still the size and change time it was read at; one written
+ * since, such as by a turn between the read and now, is read and replaced
+ * again in one go. Answers how many it replaced.
+ */
+export function rewriteDue(due: DueFile, rule: ScrubRule, legacy: readonly LegacyCalls[]): number {
+  let facts: ReturnType<typeof statSync>;
+  try {
+    facts = statSync(due.file);
+  } catch {
+    return 0;
+  }
+  if (facts.size !== due.size || facts.mtimeMs !== due.mtimeMs)
+    return rewrite(due.file, rule, legacy);
+  replaceWith(due.file, due.written, facts.mode);
+  return due.replaced;
+}
+
+function replaceWith(file: string, written: Buffer | string, mode: number): void {
+  const temp = `${file}.${process.pid}.outside`;
+  writeFileSync(temp, written, { mode: mode & 0o777 });
+  renameSync(temp, file);
 }
